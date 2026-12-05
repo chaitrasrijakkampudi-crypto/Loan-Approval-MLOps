@@ -1,0 +1,36 @@
+name: Loan Approval ML CI-CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+
+      - name: Validate Python code
+        run: |
+          python -m py_compile train.py app.py
+
+      - name: Run preprocessing and training tests
+        run: |
+          pytest tests/ -v
+
+      - name: Train model and validate performance
+        run: |
+          python train.py
